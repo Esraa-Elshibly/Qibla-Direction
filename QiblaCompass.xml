@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="qibla.compass.QiblaCompass" pluginWidget="true" needsEntityContext="true" offlineCapable="true"
+    supportedPlatform="IosAndroid"
+    xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>QiblaCompass</name>
+    <description>Animated compass pointing toward the Qibla based on GPS and magnetometer.</description>
+    <icon />
+    <properties>
+        <propertyGroup caption="General">
+            <property key="defaultLatitude" type="decimal" defaultValue="21.4225">
+                <caption>Default latitude</caption>
+                <description>Fallback latitude if GPS is unavailable (Kaaba: 21.4225)</description>
+            </property>
+            <property key="defaultLongitude" type="decimal" defaultValue="39.8262">
+                <caption>Default longitude</caption>
+                <description>Fallback longitude if GPS is unavailable (Kaaba: 39.8262)</description>
+            </property>
+            <property key="compassSize" type="integer" defaultValue="280">
+                <caption>Compass size</caption>
+                <description>Diameter of the compass in dp</description>
+            </property>
+            <property key="needleColor" type="string" defaultValue="#2E7D32">
+                <caption>Needle color</caption>
+                <description>Hex color of the Qibla needle</description>
+            </property>
+            <property key="alignmentThreshold" type="integer" defaultValue="5">
+                <caption>Alignment threshold</caption>
+                <description>Degrees tolerance for the alignment indicator</description>
+            </property>
+            <property key="showBearingLabel" type="boolean" defaultValue="true">
+                <caption>Show bearing label</caption>
+                <description>Show degree label below the compass</description>
+            </property>
+            <property key="locale" type="enumeration" defaultValue="en">
+                <caption>Locale</caption>
+                <description>UI language</description>
+                <enumerationValues>
+                    <enumerationValue key="en">English</enumerationValue>
+                    <enumerationValue key="ar">Arabic</enumerationValue>
+                </enumerationValues>
+            </property>
+        </propertyGroup>
+    </properties>
+</widget>

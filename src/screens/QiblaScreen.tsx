@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -8,44 +9,76 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { CompassDial } from '../components/CompassDial';
-import { colors } from '../constants/theme';
+import QiblaCompass from '../QiblaCompass';
+import { colors, layout } from '../constants/theme';
+import { getTranslations, resolveLocale } from '../i18n';
 
-/** Static placeholder — will be driven by magnetometer + GPS in the next step. */
-const QIBLA_DEGREES = 176;
+function BackButton({
+  label,
+  isRtl,
+}: {
+  label: string;
+  isRtl: boolean;
+}): React.JSX.Element {
+  return (
+    <Pressable
+      style={[styles.backButton, isRtl && styles.backButtonAr]}
+      hitSlop={12}
+    >
+      {isRtl ? (
+        <>
+          <Text style={[styles.backText, styles.backTextAr]}>{label}</Text>
+          <Ionicons name="chevron-forward" size={22} color={colors.white} />
+        </>
+      ) : (
+        <>
+          <Ionicons name="chevron-back" size={22} color={colors.white} />
+          <Text style={styles.backText}>{label}</Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
 
 export function QiblaScreen() {
-  const cardinals = [
-    { label: 'South', style: styles.labelSouth },
-    { label: 'North', style: styles.labelNorth },
-    { label: 'East', style: styles.labelEast },
-    { label: 'West', style: styles.labelWest },
-  ] as const;
+  const [deviceHeading, setDeviceHeading] = useState(0);
+  const locale = useMemo(() => resolveLocale(), []);
+  const t = useMemo(() => getTranslations(locale), [locale]);
+  const isRtl = locale === 'ar';
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <Pressable style={styles.backButton} hitSlop={12}>
-          <Ionicons name="chevron-back" size={22} color={colors.white} />
-          <Text style={styles.backText}>Back</Text>
-        </Pressable>
-        <Text style={styles.degree}>{QIBLA_DEGREES}°</Text>
-        <View style={styles.headerSpacer} />
+        <View style={styles.headerSlot}>
+          {!isRtl ? <BackButton label={t.back} isRtl={false} /> : null}
+        </View>
+        <Text style={styles.degree}>{deviceHeading}°</Text>
+        <View style={[styles.headerSlot, styles.headerSlotEnd]}>
+          {isRtl ? <BackButton label={t.back} isRtl /> : null}
+        </View>
       </View>
 
       <View style={styles.compassSection}>
-        {cardinals.map(({ label, style }) => (
-          <Text key={label} style={[styles.cardinal, style]}>
-            {label}
-          </Text>
-        ))}
-        <CompassDial qiblaDegrees={QIBLA_DEGREES} />
+        <QiblaCompass
+          defaultLatitude={21.4225}
+          defaultLongitude={39.8262}
+          compassSize={layout.compassSize}
+          needleColor={colors.accent}
+          accentColor={colors.accent}
+          compassFillColor={colors.compassFill}
+          secondaryNeedleColor={colors.white}
+          alignmentThreshold={5}
+          showBearingLabel={false}
+          locale={locale}
+          onDeviceHeadingChange={setDeviceHeading}
+        />
       </View>
 
       <TouchableOpacity style={styles.mosqueButton} activeOpacity={0.85}>
         <Ionicons name="moon" size={22} color={colors.white} />
-        <Text style={styles.mosqueButtonText}>Mosques near you</Text>
+        <Text style={styles.mosqueButtonText}>{t.mosquesNearYou}</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );
@@ -64,16 +97,29 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
   },
+  headerSlot: {
+    minWidth: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerSlotEnd: {
+    justifyContent: 'flex-end',
+  },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    minWidth: 72,
+  },
+  backButtonAr: {
+    flexDirection: 'row',
   },
   backText: {
     color: colors.white,
     fontSize: 17,
     fontWeight: '400',
+  },
+  backTextAr: {
+    writingDirection: 'rtl',
   },
   degree: {
     color: colors.white,
@@ -81,40 +127,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: -0.5,
   },
-  headerSpacer: {
-    minWidth: 72,
-  },
   compassSection: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    position: 'relative',
     minHeight: 380,
-  },
-  cardinal: {
-    position: 'absolute',
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: '500',
-    letterSpacing: 0.3,
-  },
-  labelSouth: {
-    top: '12%',
-    alignSelf: 'center',
-  },
-  labelNorth: {
-    bottom: '12%',
-    alignSelf: 'center',
-  },
-  labelEast: {
-    left: '6%',
-    top: '50%',
-    marginTop: -10,
-  },
-  labelWest: {
-    right: '6%',
-    top: '50%',
-    marginTop: -10,
   },
   mosqueButton: {
     flexDirection: 'row',
